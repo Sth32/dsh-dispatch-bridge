@@ -1,0 +1,11 @@
+{
+  "id": "dsh-external/dsh-dispatch-bridge",
+  "version": "0.1.0",
+  "description": "Coordinate existing DSH sessions or start new work with traceable delivery.",
+  "main": "./src/index.js",
+  "engines": { "dsh": ">=0.3.0-rc.2" },
+  "contributes": {
+    "tools": ["dispatch_list","dispatch_progress","dispatch_send","dispatch_spawn","dispatch_confirm","dispatch_confirm_select","dispatch_spawn_batch","dispatch_wait","dispatch_cancel","dispatch_workspace","dispatch_models"],
+    "skills": ["dispatch-coordination"]
+  }
+}

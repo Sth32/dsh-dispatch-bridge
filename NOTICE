@@ -1,0 +1,35 @@
+DSH Dispatch Bridge
+Copyright (c) 2026 Sth32 and contributors
+
+This is an independent implementation for DeepSeek Harness. It is not
+published by DeepSeek or endorsed by the authors of Task Coordinator.
+Runtime dependency @deepseek-ai/schemastery is installed separately.
+
+The public design and seven HTTP operations of Kayungko's Task Coordinator
+0.28.0 informed this project. The plugin has a separate implementation,
+interface, namespace, storage and access policy; it is not a drop-in upgrade.
+Reference: https://github.com/Kayungko/dsh-plugin-task-coordinator/tree/08dfae28c2f4d771851af9b118d88a9e55c5303a
+
+For attribution, the MIT notice for that reference project follows:
+
+MIT License
+
+Copyright (c) 2026 Kayungko
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

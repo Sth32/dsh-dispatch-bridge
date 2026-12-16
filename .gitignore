@@ -1,0 +1,11 @@
+node_modules/
+*.tgz
+*.zip
+*.log
+.env
+.env.*
+coverage/
+.DS_Store
+screenshots/
+.dsh/
+dispatch-bridge/

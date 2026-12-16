@@ -1,0 +1,42 @@
+{
+  "name": "dsh-dispatch-bridge",
+  "version": "0.1.0",
+  "repository": { "type": "git", "url": "git+https://github.com/Sth32/dsh-dispatch-bridge.git" },
+  "homepage": "https://github.com/Sth32/dsh-dispatch-bridge#readme",
+  "bugs": { "url": "https://github.com/Sth32/dsh-dispatch-bridge/issues" },
+  "keywords": ["dsh", "deepseek-harness", "plugin", "dispatch", "multi-agent"],
+  "description": "Dispatch to native DSH sessions, track real receipts, and coordinate from an optional loopback API.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./client/index.js",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg"
+  },
+  "bin": { "dsh-dispatch": "./bin/dispatch.js" },
+  "engines": { "node": ">=24.9.0", "dsh": ">=0.3.0-rc.2" },
+  "dependencies": { "@deepseek-ai/schemastery": "3.19.0" },
+  "files": ["src", "bin", "client", "icon.svg", "dsh.plugin.json", "cordis.patch.yml", "docs/*.md", "README.md", "LICENSE", "NOTICE", "CHANGELOG.md", "SECURITY.md"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:ui": "node tests/client-ui.mjs",
+    "test:host": "node tests/e2e/run.mjs",
+    "test:tools": "node tests/tool-host.mjs"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}
