@@ -64,6 +64,8 @@ export class Supervisor {
     this.ctx = ctx
     this.service = service
     this.grants = new Map()
+    // DSH mints a unique non-registered Symbol for each tool execution (Node 24).
+    this.readChecks = new WeakMap()
   }
   verify(actor) {
     this.service.active(actor)
@@ -71,6 +73,49 @@ export class Supervisor {
     check(agent && this.ctx.agents.get(agent.id) === agent && agent.session.header.origin !== 'subagent' &&
       !agent.session.header.delegationDepth && !agent.options?.subagentDepth && !this.service.archived(agent.id),
     'root_required', 'Only a live, top-level DSH session can coordinate work.', 403)
+  }
+  needsReadDecision(caller, target) {
+    return target !== caller.id && !this.service.journal.recent(512).some(
+      r => r.caller === caller.id && r.sessionId === target && r.kind === 'spawn' && r.delivered)
+  }
+  fullAccess(session) {
+    const presets = this.ctx.get('permissionPresets')
+    check(typeof presets?.current === 'function' && typeof presets?.resolve === 'function' &&
+      typeof this.ctx.get('approval')?.request === 'function',
+    'permission_unavailable', 'DSH permission services unavailable; no conversation was read.', 403)
+    if (presets.current(session) !== 'danger-full-access') return false
+    // The catalog is configurable: a preset name or the approval knob alone is not a grant.
+    const bundle = presets.resolve('danger-full-access')
+    return bundle?.sandbox === 'danger-full-access' && bundle.approval === 'never'
+  }
+  async readPolicy(exec, next) {
+    if (exec.name !== 'dispatch_progress') return next()
+    const decision = await next()
+    if (decision.kind !== 'allow' && decision.kind !== 'ask') return decision
+    try {
+      const actor = { source: 'tool', caller: exec.agent, signal: exec.signal }
+      this.verify(actor)
+      validate(exec.arguments, definitions.progress[1])
+      const target = id(exec.arguments.sessionId)
+      await this.service.ready()
+      this.verify(actor)
+      if (!this.needsReadDecision(actor.caller, target)) return decision
+      const full = this.fullAccess(actor.caller.session)
+      this.readChecks.set(exec.token, { caller: actor.caller, target, full })
+      if (full) return decision // Never supersede an independent host ask, denial or guard.
+      const en = 'Read conversation excerpts from DSH session ' + target + '?'
+      const zh = '允许读取 DSH 会话 ' + target + ' 的对话片段吗？'
+      const existing = decision.kind === 'ask' ? decision : {}
+      const append = (reason, extra) => extra ? reason + '\n' + extra : reason
+      const displayReason = Object.fromEntries(Object.entries(existing.displayReason ?? {}).map(
+        ([locale, reason]) => [locale, append(locale.startsWith('zh') ? zh : en, reason)]))
+      return { kind: 'ask', reason: append(en, existing.reason), displayReason: {
+        ...displayReason, en: append(en, existing.displayReason?.en ?? existing.reason),
+        zh: append(zh, existing.displayReason?.zh ?? existing.reason),
+        'zh-CN': append(zh, existing.displayReason?.['zh-CN'] ?? existing.displayReason?.zh ?? existing.reason) } }
+    } catch (error) {
+      return { kind: 'deny', reason: failure(error).body.error }
+    }
   }
   async confirm(actor, question, detail, choices) {
     this.verify(actor)
@@ -159,9 +204,14 @@ export class Supervisor {
     if (action === 'send' && args.mode === 'steer') {
       check(args.expectedTurn !== undefined, 'target_turn_required', 'Read progress and specify the exact turn.', 409)
     }
-    if (action === 'progress' && args.sessionId !== actor.caller.id &&
-        !this.service.journal.recent(512).some(r => r.caller === actor.caller.id && r.sessionId === args.sessionId && r.kind === 'spawn' && r.delivered)) {
-      await this.confirm(actor, '允许读取另一会话的对话片段？ / Read another session?', preview(args))
+    if (action === 'progress' && this.needsReadDecision(actor.caller, args.sessionId)) {
+      // Only an execution which traversed this installation's native policy may read.
+      // DSH resolves asks (including cancellation/unavailable) and its guards before the body.
+      const checked = this.readChecks.get(exec.token)
+      this.readChecks.delete(exec.token)
+      const full = this.fullAccess(actor.caller.session)
+      check(checked?.caller === actor.caller && checked.target === args.sessionId && (!checked.full || full),
+        'read_not_authorized', 'DSH did not authorize this read under the current permission mode.', 403)
     }
     if (['send','spawn','cancel'].includes(action)) {
       const prompts = { send: '确认向目标会话发送？ / Send to this session?', spawn: '新建会话并执行？ / Start a new session?',
@@ -178,6 +228,7 @@ export class Supervisor {
 export function registerTools(ctx, service) {
   ctx.inject(['tools'], child => {
     const supervisor = new Supervisor(child, service)
+    child.on('tools/pre-execute', (exec, next) => supervisor.readPolicy(exec, next), { prepend: true })
     for (const [action, [description, parameters]] of Object.entries(definitions)) {
       child.tools.register({
         name: 'dispatch_' + action, host: 'independent', description, parameters,

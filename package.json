@@ -1,6 +1,6 @@
 {
   "name": "dsh-dispatch-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "repository": { "type": "git", "url": "git+https://github.com/Sth32/dsh-dispatch-bridge.git" },
   "homepage": "https://github.com/Sth32/dsh-dispatch-bridge#readme",
   "bugs": { "url": "https://github.com/Sth32/dsh-dispatch-bridge/issues" },
@@ -23,7 +23,8 @@
     "test": "node --test test/*.test.js",
     "test:ui": "node tests/client-ui.mjs",
     "test:host": "node tests/e2e/run.mjs",
-    "test:tools": "node tests/tool-host.mjs"
+    "test:tools": "node tests/tool-host.mjs",
+    "test:read-policy": "node tests/read-policy-host.mjs"
   },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },

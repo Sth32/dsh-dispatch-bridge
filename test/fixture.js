@@ -12,6 +12,7 @@ export async function environment(t, overrides = {}) {
   const agents = new Map()
   const registered = new Map()
   const questions = []
+  const hooks = new Map()
   let selected
   const serviceDefaults = { provider: 'fixture', model: 'regular' }
   const ctx = {
@@ -63,6 +64,7 @@ export async function environment(t, overrides = {}) {
       questions.push(q)
       return { answers: [{ id:q.id, selected: selected ? selected(q) : [] }] }
     } },
+    on(name, fn) { hooks.set(name, fn) },
     get(name) { return this[name] },
     inject(names, cb) { cb(this) }
   }
@@ -134,7 +136,7 @@ export async function environment(t, overrides = {}) {
     spaces.push(w)
     return w
   }
-  return { ctx, config, add, begin, claim, end, reply, workspace, root, agents, questions, registered,
+  return { ctx, config, hooks, add, begin, claim, end, reply, workspace, root, agents, questions, registered,
     consent(fn) { selected = fn }, get service() { return service },
     invoke(action, args, actor = { source:'external' }) { return service.invoke(action,args,actor) },
     async restart() {

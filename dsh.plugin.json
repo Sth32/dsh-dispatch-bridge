@@ -1,6 +1,6 @@
 {
   "id": "dsh-external/dsh-dispatch-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Coordinate existing DSH sessions or start new work with traceable delivery.",
   "main": "./src/index.js",
   "engines": { "dsh": ">=0.3.0-rc.2" },
